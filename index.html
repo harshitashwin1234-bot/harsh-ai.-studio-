@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HARSH AI — v3.0 Smart Q&A</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#5b5bf0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090c14" media="(prefers-color-scheme: dark)">
+<style>
+:root {
+  --bg: #f3f5fb;
+  --bg-grad: radial-gradient(circle at top right, #e5e8ff 0%, #f3f5fb 55%);
+  --card: rgba(255, 255, 255, 0.9);
+  --text: #131624;
+  --muted: #666c84;
+  --accent: #5b5bf0;
+  --accent-2: #8a5cf6;
+  --accent-text: #ffffff;
+  --bot: #ffffff;
+  --bot-border: #e3e6f2;
+  --border: #dde1ef;
+  --chip-bg: #ffffff;
+  --shadow: 0 8px 24px rgba(20, 24, 56, 0.08);
+  --danger: #ef4444;
+  --success: #22c55e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090c14;
+    --bg-grad: radial-gradient(circle at top right, #1b1f3b 0%, #090c14 60%);
+    --card: rgba(18, 22, 36, 0.88);
+    --text: #eef1fb;
+    --muted: #8e96b3;
+    --bot: #161b2c;
+    --bot-border: #262e49;
+    --border: #232a42;
+    --chip-bg: #141929;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #090c14;
+  --bg-grad: radial-gradient(circle at top right, #1b1f3b 0%, #090c14 60%);
+  --card: rgba(18, 22, 36, 0.88);
+  --text: #eef1fb;
+  --muted: #8e96b3;
+  --bot: #161b2c;
+  --bot-border: #262e49;
+  --border: #232a42;
+  --chip-bg: #141929;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+}
+
+:root[data-accent="cyan"] { --accent: #06b6d4; --accent-2: #3b82f6; }
+:root[data-accent="emerald"] { --accent: #10b981; --accent-2: #06b6d4; }
+:root[data-accent="sunset"] { --accent: #f97316; --accent-2: #ec4899; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-grad);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 14px rgba(91, 91, 240, 0.35);
+  position: relative;
+}
+
+.avatar::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--success);
+  border: 2px solid var(--bg);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+.brand-text small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.icon-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#installBtn {
+  display: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  border: none;
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+
+.msg-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+  animation: popIn 0.22s ease-out;
+}
+
+.msg-wrap.bot { align-self: flex-start; }
+.msg-wrap.me { align-self: flex-end; }
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.msg {
+  padding: 12px 16px;
+  border-radius: 18px;
+  line-height: 1.52;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow);
+}
+
+.msg-wrap.bot .msg {
+  background: var(--bot);
+  border: 1px solid var(--bot-border);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-wrap.me .msg {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  border-bottom-right-radius: 4px;
+}
+
+.wiki-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+
+.wiki-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.action-pill:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+.msg-wrap.me .msg-meta {
+  justify-content: flex-end;
+}
+
+.copy-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.72rem;
+  padding: 0;
+}
+
+.copy-btn:hover { color: var(--accent); }
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  background: var(--bot);
+  border: 1px solid var(--bot-border);
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.typing .dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.typing .dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bounce 1.2s infinite ease-in-out;
+}
+
+.typing .dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing .dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 16px 10px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chips button {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.98rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.bar input:focus {
+  border-color: var(--accent);
+}
+
+#micBtn.listening {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+#send {
+  padding: 0 18px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+#send:hover { opacity: 0.92; transform: translateY(-1px); }
+#send:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="avatar">H</div>
+      <div class="brand-text">
+        <h1>HARSH AI <span class="badge">v3.0</span></h1>
+        <small id="statusText">Smart Q&A · Online · by Harshit</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="installBtn" title="Install App">📲</button>
+      <button class="icon-btn" id="accentBtn" title="Switch Accent Color">🎨</button>
+      <button class="icon-btn" id="ttsBtn" title="Toggle Voice Reply">🔇</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Dark/Light Theme">🌓</button>
+      <button class="icon-btn" id="clearBtn" title="Clear Chat">🗑️</button>
+    </div>
+  </header>
+
+  <div id="chat"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="bar">
+    <button class="icon-btn" id="micBtn" title="Voice Input" style="height:44px;width:44px;border-radius:14px;">🎙️</button>
+    <input id="input" type="text" placeholder="Ask any question, solve math, or type 'help'…" autocomplete="off" enterkeyhint="send">
+    <button id="send">Send</button>
+  </div>
+</div>
+
+<script>
+// Register PWA Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+// One-Tap Install Prompt Handler
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = "grid";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+});
+
+(function() {
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("input");
+  const chips = document.getElementById("chips");
+  const sendBtn = document.getElementById("send");
+  const micBtn = document.getElementById("micBtn");
+  const ttsBtn = document.getElementById("ttsBtn");
+  const themeBtn = document.getElementById("themeBtn");
+  const accentBtn = document.getElementById("accentBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const statusText = document.getElementById("statusText");
+
+  const STORAGE_KEY = "harsh_ai_v3_state";
+  const ACCENTS = ["indigo", "cyan", "emerald", "sunset"];
+  let state = loadState();
+  let activeQuiz = null;
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) return saved;
+    } catch (e) {}
+    return {
+      userName: null,
+      theme: null,
+      accent: "indigo",
+      tts: false,
+      memory: {},
+      notes: [],
+      quizScore: 0,
+      history: []
+    };
+  }
+
+  function saveState() {
+    try {
+      if (state.history.length > 70) state.history = state.history.slice(-70);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function applyVisuals() {
+    if (state.theme) document.documentElement.setAttribute("data-theme", state.theme);
+    else document.documentElement.removeAttribute("data-theme");
+    if (state.accent && state.accent !== "indigo") {
+      document.documentElement.setAttribute("data-accent", state.accent);
+    } else {
+      document.documentElement.removeAttribute("data-accent");
+    }
+  }
+  applyVisuals();
+
+  themeBtn.onclick = () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!state.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    state.theme = isDark ? "light" : "dark";
+    applyVisuals();
+    saveState();
+  };
+
+  accentBtn.onclick = () => {
+    const idx = (ACCENTS.indexOf(state.accent || "indigo") + 1) % ACCENTS.length;
+    state.accent = ACCENTS[idx];
+    applyVisuals();
+    saveState();
+  };
+
+  function updateTtsBtn() {
+    ttsBtn.textContent = state.tts ? "🔊" : "🔇";
+    ttsBtn.classList.toggle("active", state.tts);
+  }
+  updateTtsBtn();
+
+  ttsBtn.onclick = () => {
+    state.tts = !state.tts;
+    updateTtsBtn();
+    saveState();
+    if (!state.tts && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+
+  function speak(text) {
+    if (!state.tts || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").replace(/\n+/g, ". ");
+    const utter = new SpeechSynthesisUtterance(clean.slice(0, 400));
+    utter.rate = 1.03;
+    window.speechSynthesis.speak(utter);
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add("listening");
+      statusText.textContent = "Listening…";
+    };
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove("listening");
+      statusText.textContent = "Smart Q&A · Online · by Harshit";
+    };
+    recognition.onresult = (e) => {
+      input.value = e.results[0][0].transcript;
+      submit();
+    };
+    recognition.onerror = () => {
+      isListening = false;
+      micBtn.classList.remove("listening");
+      statusText.textContent = "Smart Q&A · Online · by Harshit";
+    };
+    micBtn.onclick = () => isListening ? recognition.stop() : recognition.start();
+  } else {
+    micBtn.style.opacity = "0.45";
+    micBtn.onclick = () => renderBot({ text: "Voice input isn't supported in this browser. Try Chrome or Edge!" });
+  }
+
+  clearBtn.onclick = () => {
+    if (!confirm("Clear chat history? (Your taught memory & notes will be kept)")) return;
+    state.history = [];
+    activeQuiz = null;
+    saveState();
+    chat.innerHTML = "";
+    if (state.userName) {
+      renderBot({ text: `Chat cleared, ${state.userName}! Ask me any question to begin.` }, false);
+      setDefaultChips();
+    } else {
+      renderBot({ text: "Welcome to HARSH AI v3.0! 🚀\nI can answer your questions, solve math, define words, and more.\nFirst, what is your name?" }, false);
+    }
+  };
+
+  function getTimeStr() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderMessage(payload, who, timeStr, save = true) {
+    const text = typeof payload === "string" ? payload : payload.text;
+    const wrap = document.createElement("div");
+    wrap.className = "msg-wrap " + who;
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg";
+
+    if (typeof payload === "object" && payload.thumb) {
+      const card = document.createElement("div");
+      card.className = "wiki-card";
+      const img = document.createElement("img");
+      img.className = "wiki-thumb";
+      img.src = payload.thumb;
+      img.alt = payload.title || "Topic";
+      const txtDiv = document.createElement("div");
+      txtDiv.textContent = text;
+      card.appendChild(img);
+      card.appendChild(txtDiv);
+      bubble.appendChild(card);
+    } else {
+      bubble.textContent = text;
+    }
+
+    if (typeof payload === "object" && payload.actions && payload.actions.length) {
+      const actWrap = document.createElement("div");
+      actWrap.className = "msg-actions";
+      payload.actions.forEach((a) => {
+        if (a.url) {
+          const link = document.createElement("a");
+          link.className = "action-pill";
+          link.href = a.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = a.label;
+          actWrap.appendChild(link);
+        } else if (a.cmd) {
+          const btn = document.createElement("button");
+          btn.className = "action-pill";
+          btn.textContent = a.label;
+          btn.onclick = () => { input.value = a.cmd; submit(); };
+          actWrap.appendChild(btn);
+        }
+      });
+      bubble.appendChild(actWrap);
+    }
+
+    wrap.appendChild(bubble);
+
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    const t = document.createElement("span");
+    t.textContent = timeStr || getTimeStr();
+    meta.appendChild(t);
+
+    if (who === "bot") {
+      const copy = document.createElement("button");
+      copy.className = "copy-btn";
+      copy.textContent = "Copy";
+      copy.onclick = () => {
+        navigator.clipboard?.writeText(text);
+        copy.textContent = "Copied!";
+        setTimeout(() => copy.textContent = "Copy", 1200);
+      };
+      meta.appendChild(copy);
+    }
+
+    wrap.appendChild(meta);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+
+    if (save) {
+      state.history.push({ payload, who, time: timeStr || getTimeStr() });
+      saveState();
+    }
+  }
+
+  function showTyping(label = "Thinking") {
+    hideTyping();
+    const el = document.createElement("div");
+    el.className = "typing";
+    el.id = "typingIndicator";
+    el.innerHTML = `<span>${label}</span><div class="dots"><span></span><span></span><span></span></div>`;
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById("typingIndicator");
+    if (el) el.remove();
+  }
+
+  function renderBot(payload, speakOut = true) {
+    hideTyping();
+    renderMessage(payload, "bot");
+    if (speakOut) speak(typeof payload === "string" ? payload : payload.text);
+  }
+
+  function setChips(list) {
+    chips.innerHTML = "";
+    list.forEach((c) => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => { input.value = c; submit(); };
+      chips.appendChild(b);
+    });
+  }
+
+  function setDefaultChips() {
+    setChips([
+      "What is a black hole?",
+      "Who is APJ Abdul Kalam?",
+      "define photosynthesis",
+      "solve 3x + 6 = 21",
+      "100 km to miles",
+      "quiz",
+      "help"
+    ]);
+  }
+
+  function tryLinearEquation(raw) {
+    const clean = raw.toLowerCase().replace(/^solve\s+/i, "").replace(/\s+/g, "");
+    const m = clean.match(/^([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)$/);
+    if (!m) return null;
+    let aStr = m[1];
+    const a = (aStr === "" || aStr === "+") ? 1 : (aStr === "-" ? -1 : parseFloat(aStr));
+    const b = m[2] ? parseFloat(m[2]) : 0;
+    const c = parseFloat(m[3]);
+    if (a === 0 || isNaN(a) || isNaN(b) || isNaN(c)) return null;
+    const x = (c - b) / a;
+    const xFmt = Number.isInteger(x) ? x : parseFloat(x.toFixed(4));
+    return `🧮 Step-by-step:\n${a}x ${b >= 0 ? "+ " + b : "- " + Math.abs(b)} = ${c}\n${a}x = ${c - b}\nx = ${xFmt}`;
+  }
+
+  function tryUnitConvert(raw) {
+    const m = raw.toLowerCase().match(/^(\d+(?:\.\d+)?)\s*(km|m|cm|miles|mi|kg|g|lb|lbs|c|celsius|f|fahrenheit)\s*(?:to|in)\s*(km|m|cm|miles|mi|kg|g|lb|lbs|c|celsius|f|fahrenheit)$/);
+    if (!m) return null;
+    const val = parseFloat(m[1]);
+    const from = m[2], to = m[3];
+    let res = null;
+    if (from === "km" && (to === "miles" || to === "mi")) res = val * 0.621371;
+    else if ((from === "miles" || from === "mi") && to === "km") res = val / 0.621371;
+    else if (from === "km" && to === "m") res = val * 1000;
+    else if (from === "m" && to === "km") res = val / 1000;
+    else if (from === "m" && to === "cm") res = val * 100;
+    else if (from === "cm" && to === "m") res = val / 100;
+    else if (from === "kg" && to === "g") res = val * 1000;
+    else if (from === "g" && to === "kg") res = val / 1000;
+    else if (from === "kg" && (to === "lb" || to === "lbs")) res = val * 2.20462;
+    else if ((from === "lb" || from === "lbs") && to === "kg") res = val / 2.20462;
+    else if ((from === "c" || from === "celsius") && (to === "f" || to === "fahrenheit")) res = (val * 9/5) + 32;
+    else if ((from === "f" || from === "fahrenheit") && (to === "c" || to === "celsius")) res = (val - 32) * 5/9;
+    if (res === null) return null;
+    return `📏 Conversion: ${val} ${from} = ${parseFloat(res.toFixed(4))} ${to}`;
+  }
+
+  function tryMath(raw) {
+    const eq = tryLinearEquation(raw);
+    if (eq) return eq;
+    const conv = tryUnitConvert(raw);
+    if (conv) return conv;
+
+    let expr = raw.toLowerCase()
+      .replace(/^(calculate|calc|solve|what is|math)\s+/i, "")
+      .replace(/×|x/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/\^/g, "**")
+      .replace(/(\d+(?:\.\d+)?)%\s*of\s*(\d+(?:\.\d+)?)/g, "(($1/100)*$2)")
+      .replace(/sqrt\(([^)]+)\)/g, "Math.sqrt($1)")
+      .replace(/\bpi\b/g, "Math.PI")
+      .trim();
+
+    if (!/[0-9]/.test(expr)) return null;
+    if (!/^[0-9+\-*/().\s%MathsqrtPI*]+$/.test(expr)) return null;
+    if (!/[+\-*/]|Math\.sqrt/.test(expr)) return null;
+
+    try {
+      const result = Function('"use strict"; return (' + expr + ')')();
+      if (typeof result === "number" && isFinite(result)) {
+        const formatted = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+        return `🧮 Answer: ${formatted}`;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  const OFFLINE_QA = [
+    { keys: ["who created you", "who made you", "who built you", "who are you"], ans: "🤖 I am HARSH AI v3.0 — a smart personal Q&A assistant created by Harshit!" },
+    { keys: ["what is python", "about python"], ans: "🐍 Python is a high-level, beginner-friendly programming language widely used for Artificial Intelligence, web apps, robotics, and data science." },
+    { keys: ["what is artificial intelligence", "what is ai"], ans: "🤖 Artificial Intelligence (AI) is the branch of computer science focused on building machines that can learn, reason, understand language, and solve problems." },
+    { keys: ["what is html"], ans: "🌐 HTML (HyperText Markup Language) is the standard language used to create the structure of web pages." },
+    { keys: ["what is css"], ans: "🎨 CSS (Cascading Style Sheets) controls the layout, colors, fonts, and animations of a webpage." },
+    { keys: ["what is javascript", "what is js"], ans: "⚡ JavaScript is the programming language of the web that makes pages interactive — it's powering HARSH AI right now!" },
+    { keys: ["what is photosynthesis"], ans: "🌿 Photosynthesis is the process by which green plants use sunlight, water, and carbon dioxide to make glucose (food) and release oxygen." },
+    { keys: ["what is gravity"], ans: "🍎 Gravity is the force of attraction between any two masses. On Earth, gravity accelerates falling objects at ~9.8 m/s²." },
+    { keys: ["speed of light"], ans: "⚡ The speed of light in a vacuum is approximately 299,792 km per second (about 3 × 10⁸ m/s)." },
+    { keys: ["capital of india"], ans: "🇮🇳 The capital of India is New Delhi." },
+    { keys: ["capital of tamil nadu"], ans: "🏛️ The capital of Tamil Nadu is Chennai." }
+  ];
+
+  const QUIZ_BANK = [
+    { q: "Which planet is known as the Red Planet?", options: ["A) Venus", "B) Mars", "C) Jupiter", "D) Saturn"], ans: "b", exp: "Mars looks red because of iron oxide (rust) on its surface!" },
+    { q: "What does CPU stand for?", options: ["A) Central Process Unit", "B) Computer Personal Unit", "C) Central Processing Unit", "D) Core Program Unit"], ans: "c", exp: "CPU stands for Central Processing Unit — the brain of a computer." },
+    { q: "Which gas do plants absorb during photosynthesis?", options: ["A) Oxygen", "B) Nitrogen", "C) Carbon Dioxide", "D) Hydrogen"], ans: "c", exp: "Plants take in Carbon Dioxide (CO₂) and release Oxygen (O₂)." },
+    { q: "What is the value of √144?", options: ["A) 11", "B) 12", "C) 14", "D) 16"], ans: "b", exp: "12 × 12 = 144!" },
+    { q: "Which space agency launched the Chandrayaan missions?", options: ["A) NASA", "B) ESA", "C) SpaceX", "D) ISRO"], ans: "d", exp: "ISRO (Indian Space Research Organisation) launched Chandrayaan-1, 2, and 3!" },
+    { q: "In Python, which keyword is used to define a function?", options: ["A) func", "B) def", "C) define", "D) function"], ans: "b", exp: "Python uses `def` to create functions, e.g. `def hello():`." }
+  ];
+
+  const JOKES = [
+    "Why do programmers prefer dark mode? Because light attracts bugs!",
+    "Why did the computer go to the doctor? Because it caught a virus!",
+    "What do you call a robot that takes the scenic route? R2-Detour!",
+    "Why was the math book sad? Because it had too many problems."
+  ];
+
+  const FACTS = [
+    "🚀 Space Fact: One day on Venus is longer than one year on Venus!",
+    "🌌 Space Fact: Neutron stars can spin up to 600 times per second.",
+    "💻 Tech Fact: The first computer bug was an actual moth found in a Harvard computer in 1947.",
+    "🧠 Science Fact: Your brain generates about 20 watts of power — enough to light a dim LED bulb."
+  ];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  async function fetchDictionary(word) {
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const entry = data[0];
+      const meaning = entry.meanings?.[0];
+      const def = meaning?.definitions?.[0];
+      if (!def) return null;
+      let text = `📖 ${entry.word} (${meaning.partOfSpeech})\n${def.definition}`;
+      if (def.example) text += `\n\nExample: "${def.example}"`;
+      return { text };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function extractSearchTopic(raw) {
+    return raw
+      .replace(/[?!.]+$/g, "")
+      .replace(/^(who is|who was|who are|what is|what was|what are|where is|when was|tell me about|explain|define|meaning of|information about|about|how does|why is)\s+/i, "")
+      .replace(/^(a|an|the)\s+/i, "")
+      .trim();
+  }
+
+  async function fetchWikipediaAnswer(rawQuestion) {
+    const topic = extractSearchTopic(rawQuestion);
+    if (!topic || topic.length < 2) return null;
+
+    try {
+      const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&srlimit=1&format=json&origin=*`;
+      const sRes = await fetch(searchUrl);
+      if (!sRes.ok) return null;
+      const sData = await sRes.json();
+      const topHit = sData?.query?.search?.[0];
+      if (!topHit) return null;
+
+      const title = topHit.title;
+      const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+      const sumRes = await fetch(sumUrl);
+      if (!sumRes.ok) return null;
+      const sumData = await sumRes.json();
+      if (!sumData.extract) return null;
+
+      return {
+        title: sumData.title,
+        text: `💡 ${sumData.title}\n\n${sumData.extract}`,
+        thumb: sumData.thumbnail?.source || null,
+        actions: [
+          { label: "📖 Read on Wikipedia", url: sumData.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}` },
+          { label: "🔍 Google it", url: `https://www.google.com/search?q=${encodeURIComponent(rawQuestion)}` }
+        ]
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function handleQuery(rawText) {
+    const text = rawText.trim();
+    const cmd = text.toLowerCase();
+
+    if (activeQuiz && ["a", "b", "c", "d"].includes(cmd)) {
+      const q = activeQuiz;
+      activeQuiz = null;
+      setDefaultChips();
+      if (cmd === q.ans) {
+        state.quizScore = (state.quizScore || 0) + 1;
+        saveState();
+        return {
+          text: `🎉 Correct! ${q.exp}\n🏆 Your Quiz Score: ${state.quizScore}`,
+          actions: [{ label: "Next Question ➡️", cmd: "quiz" }]
+        };
+      } else {
+        return {
+          text: `❌ Not quite! The right answer was ${q.ans.toUpperCase()}.\n${q.exp}\n🏆 Your Quiz Score: ${state.quizScore || 0}`,
+          actions: [{ label: "Try Another ➡️", cmd: "quiz" }]
+        };
+      }
+    }
+
+    if (state.memory[cmd]) return { text: state.memory[cmd] };
+
+    if (cmd.startsWith("teach:") || cmd.startsWith("learn:")) {
+      const body = text.slice(text.indexOf(":") + 1).trim();
+      const parts = body.split("=");
+      if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) {
+        return { text: "Use format: teach: question = answer\nExample: teach: my favorite anime = Jujutsu Kaisen" };
+      }
+      const q = parts[0].trim().toLowerCase();
+      const a = parts.slice(1).join("=").trim();
+      state.memory[q] = a;
+      saveState();
+      return { text: `✅ Learned! When you ask "${q}", I'll answer:\n"${a}"` };
+    }
+
+    if (cmd === "show memory") {
+      const keys = Object.keys(state.memory);
+      if (!keys.length) return { text: "You haven't taught me anything yet! Try:\nteach: my goal = join NASA" };
+      return { text: "🧠 Taught Memory:\n" + keys.map((k, i) => `${i + 1}. ${k} → ${state.memory[k]}`).join("\n") };
+    }
+
+    if (cmd === "quiz" || cmd === "start quiz") {
+      activeQuiz = pick(QUIZ_BANK);
+      setChips(["A", "B", "C", "D"]);
+      return { text: `🧠 Quick Quiz!\n\n${activeQuiz.q}\n\n${activeQuiz.options.join("\n")}\n\nTap A, B, C, or D:` };
+    }
+
+    if (cmd.startsWith("add note ") || cmd.startsWith("note ")) {
+      const note = text.replace(/^(add note|note)\s+/i, "").trim();
+      if (!note) return { text: "Write something after 'add note'." };
+      state.notes.push(note);
+      saveState();
+      return { text: `📝 Note #${state.notes.length} saved: "${note}"` };
+    }
+    if (cmd === "show notes" || cmd === "notes") {
+      if (!state.notes.length) return { text: "📝 No notes yet. Type: add note Study science chapter 4" };
+      return { text: "📝 Your Notes:\n" + state.notes.map((n, i) => `${i + 1}. ${n}`).join("\n") };
+    }
+    if (cmd === "clear notes") {
+      state.notes = [];
+      saveState();
+      return { text: "🗑️ All notes cleared!" };
+    }
+
+    if (cmd === "export chat") {
+      const lines = state.history.map(h => `[${h.time}] ${h.who === "me" ? (state.userName || "You") : "HARSH AI"}: ${typeof h.payload === "string" ? h.payload : h.payload.text}`);
+      const blob = new Blob([lines.join("\n\n")], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "HARSH_AI_chat.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      return { text: "💾 Chat exported as HARSH_AI_chat.txt!" };
+    }
+
+    const timerMatch = cmd.match(/^timer\s+(\d+)\s*(s|sec|secs|seconds|m|min|mins|minutes)?$/);
+    if (timerMatch) {
+      const amount = parseInt(timerMatch[1], 10);
+      const unit = timerMatch[2] || "s";
+      const ms = unit.startsWith("m") ? amount * 60000 : amount * 1000;
+      if (ms > 3600000) return { text: "⏳ Please keep timers under 60 minutes." };
+      setTimeout(() => {
+        renderBot({ text: `⏰ Time's up, ${state.userName || "friend"}! Your ${amount}${unit[0]} timer finished!` });
+      }, ms);
+      return { text: `⏱️ Timer set for ${amount} ${unit.startsWith("m") ? "minute(s)" : "second(s)"}!` };
+    }
+
+    if (cmd === "open youtube") { window.open("https://www.youtube.com", "_blank"); return { text: "▶️ Opening YouTube!" }; }
+    if (cmd === "open google") { window.open("https://www.google.com", "_blank"); return { text: "🔍 Opening Google!" }; }
+    if (cmd.startsWith("youtube ")) {
+      const q = text.slice(8).trim();
+      window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(q), "_blank");
+      return { text: `▶️ Searching YouTube for "${q}"…` };
+    }
+    if (cmd.startsWith("search ") || cmd.startsWith("google ")) {
+      const q = text.replace(/^(search|google)\s+/i, "").trim();
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
+      return { text: `🔍 Searching Google for "${q}"…` };
+    }
+
+    if (/^(hi|hello|hey|vanakkam|yo|good morning|good afternoon|good evening)\b/.test(cmd)) {
+      return { text: `Hello ${state.userName || ""}! Ask me any question — science, history, math, coding, or word meanings!` };
+    }
+    if (cmd.includes("how are you")) return { text: "I'm running at full power in v3.0! Ready to answer your questions." };
+    if (cmd === "bye" || cmd === "goodbye") return { text: `Goodbye ${state.userName || ""}! See you soon.` };
+    if (cmd === "time" || cmd.includes("what time")) return { text: "🕒 Current time: " + new Date().toLocaleTimeString() };
+    if (cmd === "date" || cmd.includes("what date") || cmd.includes("what day")) {
+      return { text: "📅 Today is " + new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) };
+    }
+    if (cmd.includes("joke")) return { text: "😄 " + pick(JOKES) };
+    if (cmd.includes("fact")) return { text: pick(FACTS) };
+    if (cmd.includes("flip a coin") || cmd === "coin") return { text: "🪙 Coin flip: " + (Math.random() < 0.5 ? "Heads!" : "Tails!") };
+    if (cmd.includes("roll") && cmd.includes("dice")) return { text: "🎲 You rolled a " + (Math.floor(Math.random() * 6) + 1) + "!" };
+    if (cmd.includes("password")) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+      let pw = "";
+      for (let i = 0; i < 12; i++) pw += chars[Math.floor(Math.random() * chars.length)];
+      return { text: `🔐 Strong password: ${pw}` };
+    }
+
+    if (cmd === "help" || cmd === "commands") {
+      return {
+        text: [
+          "⚡ HARSH AI v3.0 — Smart Q&A Guide:",
+          "• Ask ANY Question: 'Who is Isaac Newton?', 'What is a black hole?', 'Tell me about ISRO'",
+          "• Dictionary: 'define algorithm', 'meaning of velocity'",
+          "• Math & Algebra: '25 * 14', 'sqrt(144)', 'solve 3x + 6 = 21', '100 km to miles'",
+          "• Quiz Mode: Type 'quiz' to test your knowledge!",
+          "• Notes & Timers: 'add note <text>', 'show notes', 'timer 10s'",
+          "• Teach Me: 'teach: <question> = <answer>', 'show memory'",
+          "• Web & Tools: 'open youtube', 'youtube <topic>', 'export chat', 'joke', 'password'",
+          "• Controls: 📲 Install App · 🎨 Accent Color · 🔊 Voice Reply · 🎙️ Voice Input · 🌓 Dark/Light"
+        ].join("\n")
+      };
+    }
+
+    const mathAns = tryMath(text);
+    if (mathAns) return { text: mathAns };
+
+    for (const item of OFFLINE_QA) {
+      if (item.keys.some((k) => cmd.includes(k))) return { text: item.ans };
+    }
+
+    const dictMatch = cmd.match(/^(?:define|meaning of|definition of|what does)\s+([a-zA-Z-]+)(?:\s+mean)?\??$/i);
+    if (dictMatch) {
+      showTyping("Looking up dictionary");
+      const dictAns = await fetchDictionary(dictMatch[1]);
+      if (dictAns) return dictAns;
+    }
+
+    showTyping("Searching knowledge");
+    const wikiAns = await fetchWikipediaAnswer(text);
+    if (wikiAns) return wikiAns;
+
+    return {
+      text: `I couldn't find a direct answer for "${text}" right now.\nYou can search it on Google below, or teach me using:\nteach: ${cmd} = <your answer>`,
+      actions: [
+        { label: "🔍 Search on Google", url: `https://www.google.com/search?q=${encodeURIComponent(text)}` }
+      ]
+    };
+  }
+
+  async function submit() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    renderMessage(text, "me");
+
+    if (!state.userName) {
+      state.userName = text;
+      saveState();
+      renderBot({
+        text: `Nice to meet you, ${state.userName}! 👋\nI'm HARSH AI v3.0. Ask me any question — science, space, history, math, word meanings, or type "quiz"!`
+      });
+      setDefaultChips();
+      return;
+    }
+
+    showTyping("Thinking");
+    const reply = await handleQuery(text);
+    renderBot(reply);
+  }
+
+  sendBtn.onclick = submit;
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+
+  if (state.history.length > 0) {
+    state.history.forEach((m) => renderMessage(m.payload, m.who, m.time, false));
+    if (state.userName) setDefaultChips();
+  } else if (state.userName) {
+    renderBot({ text: `Welcome back, ${state.userName}! Ask me anything.` }, false);
+    setDefaultChips();
+  } else {
+    renderBot({ text: "Welcome to HARSH AI v3.0! 🚀\nI can now answer real questions, define words, solve algebra, and run quizzes.\nFirst, what is your name?" }, false);
+  }
+
+  input.focus();
+})();
+</script>
+</body>
+</html>
